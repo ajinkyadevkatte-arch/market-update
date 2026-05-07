@@ -23,23 +23,15 @@ def get_market_data(ticker_symbol):
     except Exception as e:
         return None, None, None
 
-def format_index_data(name, symbol):
-    last, change, pct = get_market_data(symbol)
+def format_data(name, last, change, pct, is_index=True):
     if last is None:
         return f"{name}: Data unavailable"
-    
     direction = "▲" if change >= 0 else "▼"
     sign = "+" if change >= 0 else ""
-    return f"{name}: {direction} {sign}{pct:.2f}% at {last:,.2f}"
-
-def format_commodity_data(name, symbol):
-    last, change, pct = get_market_data(symbol)
-    if last is None:
-        return f"{name}: Data unavailable"
-    
-    direction = "▲" if change >= 0 else "▼"
-    sign = "+" if change >= 0 else ""
-    return f"{name}: {last:,.2f} ({direction} {sign}{pct:.2f}%)"
+    if is_index:
+        return f"{name}: {direction} {sign}{pct:.2f}% at {last:,.2f}"
+    else:
+        return f"{name}: {last:,.2f} ({direction} {sign}{pct:.2f}%)"
 
 def generate_report():
     quotes = [
@@ -62,15 +54,61 @@ def generate_report():
     today = datetime.now(ist)
     date_str = today.strftime("%A, %B %d, %Y")
 
-    dow = format_index_data("Dow Jones", "^DJI")
-    nasdaq = format_index_data("Nasdaq", "^IXIC")
-    sp500 = format_index_data("S&P 500", "^GSPC")
+    dow_last, dow_change, dow_pct = get_market_data("^DJI")
+    nasdaq_last, nasdaq_change, nasdaq_pct = get_market_data("^IXIC")
+    sp500_last, sp500_change, sp500_pct = get_market_data("^GSPC")
     
-    nifty = format_index_data("Nifty 50", "^NSEI")
+    nifty_last, nifty_change, nifty_pct = get_market_data("^NSEI")
     
-    crude = format_commodity_data("Crude Oil (WTI)", "CL=F")
-    gold = format_commodity_data("Gold", "GC=F")
-    usdinr = format_commodity_data("USD/INR", "INR=X")
+    crude_last, crude_change, crude_pct = get_market_data("CL=F")
+    gold_last, gold_change, gold_pct = get_market_data("GC=F")
+    usdinr_last, usdinr_change, usdinr_pct = get_market_data("INR=X")
+
+    dow = format_data("Dow Jones", dow_last, dow_change, dow_pct, True)
+    nasdaq = format_data("Nasdaq", nasdaq_last, nasdaq_change, nasdaq_pct, True)
+    sp500 = format_data("S&P 500", sp500_last, sp500_change, sp500_pct, True)
+    
+    nifty = format_data("Nifty 50", nifty_last, nifty_change, nifty_pct, True)
+    
+    crude = format_data("Crude Oil (WTI)", crude_last, crude_change, crude_pct, False)
+    gold = format_data("Gold", gold_last, gold_change, gold_pct, False)
+    usdinr = format_data("USD/INR", usdinr_last, usdinr_change, usdinr_pct, False)
+
+    # Dynamic Key Takeaways
+    takeaways = []
+    
+    if dow_pct is not None and nasdaq_pct is not None:
+        if dow_pct > 0 and nasdaq_pct > 0:
+            takeaways.append("Bullish momentum in U.S. markets as both Dow and Nasdaq trade in the green.")
+        elif dow_pct < 0 and nasdaq_pct < 0:
+            takeaways.append("U.S. markets face selling pressure with major indices trending downwards.")
+        else:
+            takeaways.append("Mixed sentiment in U.S. markets as major indices show diverging trends.")
+            
+    if nifty_pct is not None:
+        if nifty_pct > 0.5:
+            takeaways.append("Strong positive cues from Indian markets with Nifty showing solid gains.")
+        elif nifty_pct < -0.5:
+            takeaways.append("Indian markets are experiencing a pullback, reflecting cautious investor sentiment.")
+        else:
+            takeaways.append("Indian markets are trading relatively flat, consolidating near current levels.")
+            
+    if crude_pct is not None:
+        if crude_pct > 1.5:
+            takeaways.append("Crude oil prices are surging, which could impact inflation expectations globally.")
+        elif crude_pct < -1.5:
+            takeaways.append("Cooling crude oil prices might provide relief to import-heavy economies.")
+            
+    if gold_pct is not None and gold_pct > 1.0:
+        takeaways.append("Gold is rallying, indicating investors are seeking safe-haven assets.")
+        
+    if usdinr_pct is not None and usdinr_pct > 0.5:
+        takeaways.append("The US Dollar is strengthening against the Rupee, potentially affecting import costs.")
+
+    if not takeaways:
+        takeaways.append("Markets are showing typical volatility. Watch out for upcoming macroeconomic data.")
+        
+    takeaways_text = "\n".join([f"- {t}" for t in takeaways])
 
     report = f"""Good Morning, Investors⭐
 
@@ -78,7 +116,7 @@ def generate_report():
 
 🌐 Global Market Snapshot
 
-🇺🇸 U.S. Markets (Last Close):
+🇺🇸 U.S. Markets (Live/Last Close):
 {dow}
 {nasdaq}
 {sp500}
@@ -92,9 +130,7 @@ def generate_report():
 💰 {usdinr}
 
 📌 Key Takeaways:
-- U.S. markets showed recent movement as indicated above.
-- Ensure to check local Indian markets opening cues based on global indices.
-- Commodities remain dynamic; track USD/INR for currency impact.
+{takeaways_text}
 
 ✨ Quote of the Day:
 > {selected_quote}
