@@ -46,12 +46,12 @@ def generate_report():
         ('"The stock market is a device for transferring money from the impatient to the patient."', "Warren Buffett"),
         ('"In investing, what is comfortable is rarely profitable."', "Robert Arnott"),
         ('"How many millionaires do you know who have become wealthy by investing in savings accounts? I rest my case."', "Robert G. Allen"),
-        ('"The four most dangerous words in investing are: \\'this time it\\'s different.\\'"', "Sir John Templeton"),
+        ('"The four most dangerous words in investing are: \'this time it\'s different.\'"', "Sir John Templeton"),
         ('"Know what you own, and know why you own it."', "Peter Lynch"),
         ('"Investing should be more like watching paint dry or watching grass grow. If you want excitement, take $800 and go to Las Vegas."', "Paul Samuelson"),
-        ('"Risk comes from not knowing what you\\'re doing."', "Warren Buffett"),
+        ('"Risk comes from not knowing what you\'re doing."', "Warren Buffett"),
         ('"The individual investor should act consistently as an investor and not as a speculator."', "Ben Graham"),
-        ('"It\\'s not whether you\\'re right or wrong that\\'s important, but how much money you make when you\\'re right and how much you lose when you\\'re wrong."', "George Soros"),
+        ('"It\'s not whether you\'re right or wrong that\'s important, but how much money you make when you\'re right and how much you lose when you\'re wrong."', "George Soros"),
         ('"Buy not on optimism, but on arithmetic."', "Benjamin Graham")
     ]
     
