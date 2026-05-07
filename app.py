@@ -156,21 +156,43 @@ def home():
             body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; color: #333; padding: 20px; display: flex; justify-content: center; }
             .container { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 600px; width: 100%; }
             pre { white-space: pre-wrap; font-family: inherit; font-size: 16px; line-height: 1.5; }
-            button { background: #007bff; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-top: 20px; width: 100%; font-weight: bold; }
+            button { flex: 1; background: #007bff; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
             button:hover { background: #0056b3; }
+            .button-group { display: flex; gap: 10px; margin-top: 20px; width: 100%; }
+            #share-btn { background: #28a745; }
+            #share-btn:hover { background: #218838; }
         </style>
     </head>
     <body>
         <div class="container">
             <h2 style="text-align: center; margin-top: 0;">📈 Live Market Update</h2>
             <pre id="report-text">{{ report }}</pre>
-            <button onclick="copyText()">📋 Copy to Clipboard</button>
+            <div class="button-group">
+                <button onclick="copyText()">📋 Copy</button>
+                <button id="share-btn" onclick="shareText()">📤 Share</button>
+            </div>
             <script>
                 function copyText() {
                     const text = document.getElementById("report-text").innerText;
                     navigator.clipboard.writeText(text).then(() => {
                         alert("Copied successfully!");
                     });
+                }
+                
+                async function shareText() {
+                    const text = document.getElementById("report-text").innerText;
+                    if (navigator.share) {
+                        try {
+                            await navigator.share({
+                                title: 'Daily Market Update',
+                                text: text
+                            });
+                        } catch (err) {
+                            console.error('Error sharing:', err);
+                        }
+                    } else {
+                        alert("Web Share is not supported on this browser.");
+                    }
                 }
             </script>
         </div>
